@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#130d20"><title>PHOENIX ARENA</title><link rel="icon" type="image/png" href="assets/app-icon.png"><link rel="stylesheet" href="style.css"></head>
+<body><div id="app">
+<header class="topbar">
+ <div class="profile-mini"><div class="avatar">🔥</div><div><b id="playerName">Путник</b><small>Уровень <span id="levelTop">1</span></small></div></div>
+ <div class="wallet"><span>💎 <b id="crystals">1200</b></span><span>🪙 <b id="coins">20</b></span><button class="shop-small" data-screen="shop">МАГАЗИН</button></div>
+</header>
+<main>
+<section id="home" class="screen active">
+ <div class="brand"><div class="brand-mark">✦</div><div><h1>PHOENIX <em>ARENA</em></h1><small>ВОЗРОЖДЕНИЕ НАЧИНАЕТСЯ С ПЕПЛА</small></div></div>
+ <div class="hero-panel">
+  <div class="stage-label" id="stageName">ПЕПЕЛЬНЫЙ ФЕНИКС</div>
+  <img class="hero-bird" id="heroBird" src="assets/phoenix-ash.png" alt="Чёрный феникс с оранжевым пламенем">
+  <div class="power-wing"><span>СИЛА</span><strong id="power">100</strong><small>КРЫЛО ФЕНИКСА</small></div>
+  <div class="stats"><div><small>ЗДОРОВЬЕ</small><b id="hpStat">1000</b></div><div><small>АТАКА</small><b id="atkStat">100</b></div><div><small>ЗАЩИТА</small><b id="defStat">50</b></div></div>
+ </div>
+ <button class="primary find-btn" id="findBot">⚔ НАЙТИ СОПЕРНИКА</button>
+ <div class="quick-grid">
+  <button data-screen="skills"><span>✦</span>НАВЫКИ</button><button data-screen="evolution"><span>🔥</span>ЭВОЛЮЦИЯ</button>
+  <button data-screen="tasks"><span>📜</span>ЗАДАНИЯ</button><button data-screen="rating"><span>🏆</span>РЕЙТИНГ</button>
+ </div>
+</section>
+<section id="arena" class="screen">
+ <h2>АРЕНА</h2><p class="muted">Испытай силу своего феникса. В этой версии доступен тренировочный бой с ботом.</p>
+ <div class="arena-card"><img src="assets/phoenix-ash.png"><div><b>Тренировочная арена</b><small>Бой против ИИ • без реального рейтинга</small></div><button class="primary" id="arenaBot">В БОЙ</button></div>
+</section>
+<section id="skills" class="screen"><h2>КОЛЛЕКЦИЯ НАВЫКОВ</h2><p class="muted">Выбери ровно 3 навыка для боя.</p><div class="chosen"><span>Выбрано:</span><b id="chosenCount">3 / 3</b></div><div id="skillGrid" class="skill-grid"></div><button class="primary" id="saveSkills">СОХРАНИТЬ ВЫБОР</button></section>
+<section id="evolution" class="screen"><h2>ЭВОЛЮЦИЯ</h2><div class="evo-list" id="evoList"></div></section>
+<section id="tasks" class="screen"><h2>ЗАДАНИЯ</h2><div class="task"><b>Первая битва</b><span>Проведи один бой</span><strong>100 💎 + 100 XP</strong></div><div class="task"><b>Три сражения</b><span>Проведи 3 боя</span><strong>200 💎 + 150 XP</strong></div><div class="task"><b>Победитель</b><span>Одержи одну победу</span><strong>200 💎 + 200 XP</strong></div><p class="muted">Это тестовые карточки заданий. Ежедневный серверный сброс пока не подключён.</p></section>
+<section id="rating" class="screen"><h2>РЕЙТИНГ</h2><div class="rating-card"><span>ТВОЯ СИЛА</span><strong id="ratingPower">100</strong><small>Тестовый локальный рейтинг</small></div></section>
+<section id="shop" class="screen"><h2>МАГАЗИН</h2><div class="coinpacks"><div>20 монет <b>20 ⭐</b></div><div>50 монет <b>50 ⭐</b></div><div>100 монет <b>100 ⭐</b></div><div>200 монет <b>200 ⭐</b></div><div>500 монет <b>500 ⭐</b></div></div><div class="chest-grid">
+ <article><img src="assets/chest-common.png"><b>Обычный сундук</b><small>10 монет</small><button data-chest="common">ОТКРЫТЬ</button></article>
+ <article><img src="assets/chest-rare.png"><b>Редкий сундук</b><small>30 монет</small><button data-chest="rare">ОТКРЫТЬ</button></article>
+ <article><img src="assets/chest-epic.png"><b>Эпический сундук</b><small>100 монет</small><button data-chest="epic">ОТКРЫТЬ</button></article>
+ </div><p class="muted">Покупка за реальные Telegram Stars в этом тесте не подключена.</p></section>
+<section id="community" class="screen"><h2>СООБЩЕСТВО</h2><div class="task"><b>Друзья</b><span>Поиск по игровому ID, профиль и приглашение на бой</span></div><div class="task"><b>Кланы</b><span>Создание клана, заявки, участники и клановый чат</span></div><p class="muted">Сетевые функции будут подключены после тестирования интерфейса.</p></section>
+<section id="profile" class="screen"><h2>ПРОФИЛЬ</h2><div class="profile-card"><div class="avatar big">🔥</div><h3>Путник</h3><p>Уровень <b id="profileLevel">1</b></p><p>Сила <b id="profilePower">100</b></p><p>Опыт <b id="xp">0</b> / <span id="xpNeed">1000</span></p><div class="xpbar"><i id="xpbar"></i></div></div></section>
+<section id="battle" class="screen">
+ <div class="battle-head"><button class="back" id="leaveBattle">←</button><div><b>ТРЕНИРОВОЧНЫЙ БОЙ</b><small>ФЕНИКС ПРОТИВ БОТА</small></div><span class="round">РАУНД <b id="roundNo">1</b></span></div>
+ <div class="fighters">
+  <div class="fighter"><img src="assets/phoenix-ash.png"><b>ТВОЙ ФЕНИКС</b><div class="hpbar"><i id="playerHpBar"></i></div><small><span id="playerHp">1000</span> HP</small><div class="energy"><i id="playerEnergyBar"></i></div><small><span id="playerEnergy">100</span> ЭНЕРГИИ</small></div>
+  <div class="versus">VS</div>
+  <div class="fighter"><img src="assets/phoenix-lord.png"><b>БОТ-ФЕНИКС</b><div class="hpbar"><i id="botHpBar"></i></div><small><span id="botHp">1000</span> HP</small><div class="energy"><i id="botEnergyBar"></i></div><small><span id="botEnergy">100</span> ЭНЕРГИИ</small></div>
+ </div>
+ <div class="battle-status" id="battleStatus">Выбери навык для первого раунда</div><div class="timer"><span id="timer">15</span><small>СЕКУНД НА ВЫБОР</small></div>
+ <div class="battle-skills" id="battleSkills"></div>
+ <div class="battle-log" id="battleLog">Бой ещё не начался.</div>
+ <div class="battle-actions"><button class="primary" id="nextRound" disabled>СЛЕДУЮЩИЙ РАУНД</button><button id="finishBattle" class="ghost" hidden>ЗАВЕРШИТЬ БОЙ</button></div>
+</section>
+</main>
+<nav class="bottom-nav"><button class="active" data-screen="home"><span>⌂</span>Главная</button><button data-screen="arena"><span>⚔</span>Арена</button><button data-screen="community"><span>♧</span>Сообщество</button><button data-screen="profile"><span>♙</span>Профиль</button></nav>
+<div id="toast" class="toast"></div>
+</div><script src="game.js"></script></body></html>

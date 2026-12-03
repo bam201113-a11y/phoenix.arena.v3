@@ -1,0 +1,49 @@
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const baseSkillData=[
+["Чёрное пламя","black-flame","Атака","обычный",12,1.15],["Метеоритный дождь","meteor","Атака","обычный",15,1.3],["Пепельная буря","ash-storm","Тактика","обычный",10,1.0],["Вулканический разлом","volcano","Атака","редкий",32,1.75],["Пламенные крылья","wings","Защита","необычный",20,0.8],["Обсидиановый барьер","barrier","Защита","редкий",30,0.6],["Когти возмездия","claws","Контратака","необычный",22,1.25],["Адский ответ","hell-counter","Контратака","эпический",48,1.7],["Возмездие феникса","revenge","Атака","эпический",55,2.0],["Искра возрождения","spark","Особый","редкий",35,0.7],["Пепел жизни","ash-life","Очищение","необычный",18,0.3],["Пылающее сердце","heart","Особый","редкий",34,0.85],["Поглощение пламени","absorb","Защита","эпический",45,0.5],["Огненный крик","scream","Атака","необычный",23,1.4],["Цепи преисподней","chains","Тактика","легендарный",70,1.5]
+];
+const skillData=baseSkillData.flatMap(s=>[
+ [s[0],s[1],s[2],"обычный",Math.max(5,Math.min(15,Math.round(s[4]*0.55))),s[5]],
+ [s[0],s[1],s[2],"редкий",Math.max(25,Math.min(40,Math.round(s[4]*1.15))),s[5]*1.25],
+ [s[0],s[1],s[2],"эпический",Math.max(40,Math.min(60,Math.round(s[4]*1.65))),s[5]*1.55]
+]);
+let state={level:1,xp:0,crystals:1200,coins:20,power:100,selected:[0,3,6],battles:0,wins:0};
+let battle=null,timerInterval=null;
+function save(){localStorage.setItem("phoenix-arena-v3",JSON.stringify(state));}
+function load(){try{const x=JSON.parse(localStorage.getItem("phoenix-arena-v3"));if(x)state={...state,...x}}catch(e){}}
+function stage(){if(state.level>=100)return ["ВЕЧНЫЙ ФЕНИКС","eternal"];if(state.level>=50)return ["ВЛАДЫКА ПЛАМЕНИ","lord"];if(state.level>=20)return ["ОГНЕКРЫЛ","wing"];return ["ПЕПЕЛЬНЫЙ ФЕНИКС","ash"]}
+function stats(){return {hp:1000+(state.level-1)*35,atk:100+(state.level-1)*5,def:50+(state.level-1)*2}}
+function update(){let [name,file]=stage(),s=stats();$("#stageName").textContent=name;$("#heroBird").src=`assets/phoenix-${file}.png`;$("#levelTop").textContent=state.level;$("#power").textContent=state.power;$("#hpStat").textContent=s.hp;$("#atkStat").textContent=s.atk;$("#defStat").textContent=s.def;$("#crystals").textContent=state.crystals;$("#coins").textContent=state.coins;$("#ratingPower").textContent=state.power;$("#profileLevel").textContent=state.level;$("#profilePower").textContent=state.power;$("#xp").textContent=state.xp;$("#xpNeed").textContent=state.level>=100?"MAX":state.level*1000;$("#xpbar").style.width=(state.level>=100?100:Math.min(100,state.xp/(state.level*1000)*100))+"%";save();}
+function toast(msg){let t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+function screen(id){$$(".screen").forEach(x=>x.classList.toggle("active",x.id===id));$$(".bottom-nav button").forEach(x=>x.classList.toggle("active",x.dataset.screen===id));window.scrollTo(0,0)}
+$$("[data-screen]").forEach(b=>b.addEventListener("click",()=>screen(b.dataset.screen)));
+function drawSkills(){let g=$("#skillGrid");g.innerHTML="";skillData.forEach((s,i)=>{let b=document.createElement("button");b.className="skill-card "+(state.selected.includes(i)?"selected":"");b.innerHTML=`<img src="assets/skill-${s[1]}.png"><b>${s[0]}</b><small>${s[2]}</small><small class="rarity">${s[3]}</small>`;b.onclick=()=>{if(state.selected.includes(i)){if(state.selected.length===1)return;state.selected=state.selected.filter(x=>x!==i)}else if(state.selected.length<3)state.selected.push(i);else toast("Можно выбрать только 3 навыка");drawSkills()};g.appendChild(b)});$("#chosenCount").textContent=state.selected.length+" / 3";}
+$("#saveSkills").onclick=()=>{if(state.selected.length!==3)return toast("Выбери ровно 3 навыка");save();toast("Три навыка сохранены")};
+function drawEvolution(){let entries=[["Пепельный феникс",1,"ash"],["Огнекрыл",20,"wing"],["Владыка пламени",50,"lord"],["Вечный феникс",100,"eternal"]];$("#evoList").innerHTML=entries.map(([n,l,f])=>`<div class="evo"><img src="assets/phoenix-${f}.png"><div><b>${n}</b><small>Открывается на уровне ${l} ${state.level>=l?"• ДОСТУПНО":"• ЗАБЛОКИРОВАНО"}</small></div></div>`).join("")}
+function beginBattle(){if(state.selected.length!==3){toast("Сначала выбери 3 навыка");screen("skills");return}let s=stats();battle={round:1,pHp:s.hp,bHp:s.hp,bMax:s.hp,pEnergy:100,bEnergy:100,waiting:true,done:false,chosen:null,log:[]};$("#battleLog").textContent="Бот готовится к бою. Выбери навык.";$("#nextRound").disabled=true;$("#nextRound").hidden=false;$("#finishBattle").hidden=true;drawBattleSkills();renderBattle();screen("battle");startTimer()}
+$("#findBot").onclick=beginBattle;$("#arenaBot").onclick=beginBattle;
+function drawBattleSkills(){let g=$("#battleSkills");g.innerHTML="";state.selected.forEach(i=>{let s=skillData[i],b=document.createElement("button");b.innerHTML=`<img src="assets/skill-${s[1]}.png"><b>${s[0]}</b><br><small>${s[4]} энергии</small>`;b.onclick=()=>chooseSkill(i);g.appendChild(b)})}
+function startTimer(){clearInterval(timerInterval);let left=15;$("#timer").textContent=left;$("#battleStatus").textContent="Выбери навык. Бот тоже выбирает.";timerInterval=setInterval(()=>{left--;$("#timer").textContent=left;if(left<=0){clearInterval(timerInterval);if(battle?.waiting)resolveRound(battle.chosen??state.selected[Math.floor(Math.random()*3)],true)}},1000)}
+function chooseSkill(i){if(!battle||!battle.waiting)return;if(skillData[i][4]>battle.pEnergy)return toast("Недостаточно энергии");battle.chosen=i;clearInterval(timerInterval);resolveRound(i,false)}
+function resolveRound(pIndex,auto){if(!battle||!battle.waiting)return;battle.waiting=false;let botChoices=state.selected.filter(i=>skillData[i][4]<=battle.bEnergy);let bIndex=botChoices[Math.floor(Math.random()*botChoices.length)]??state.selected[0];let p=skillData[pIndex],b=skillData[bIndex],s=stats();
+let pDmg=Math.max(8,Math.round(s.atk*p[5]-(s.def*.25))),bDmg=Math.max(8,Math.round(100*b[5]-s.def*.25));
+if(p[2]==="Защита"||p[2]==="Очищение")pDmg=Math.round(pDmg*.25);
+if(b[2]==="Защита"||b[2]==="Очищение")bDmg=Math.round(bDmg*.25);
+if(p[2]==="Контратака")pDmg=Math.round(pDmg*1.35);if(b[2]==="Контратака")bDmg=Math.round(bDmg*1.35);
+battle.bHp=Math.max(0,battle.bHp-pDmg);battle.pHp=Math.max(0,battle.pHp-bDmg);battle.pEnergy=Math.max(0,battle.pEnergy-p[4]);battle.bEnergy=Math.max(0,battle.bEnergy-b[4]);
+let note=auto?" (автовыбор по таймеру)":"";battle.log.unshift(`Раунд ${battle.round}: ты применил «${p[0]}»${note} — ${pDmg} урона. Бот применил «${b[0]}» — ${bDmg} урона.`);
+if(p[2]==="Очищение")battle.pEnergy=Math.min(100,battle.pEnergy+18);if(b[2]==="Очищение")battle.bEnergy=Math.min(100,battle.bEnergy+18);
+battle.pEnergy=Math.min(100,battle.pEnergy+20);battle.bEnergy=Math.min(100,battle.bEnergy+20);
+let result=battle.pHp<=0&&battle.bHp<=0?"draw":battle.bHp<=0?"win":battle.pHp<=0?"loss":null;
+if(result){finishBattle(result);return}
+battle.round++;$("#battleStatus").textContent="Навыки применены одновременно. Раунд завершён.";$("#battleLog").textContent=battle.log.slice(0,4).join("\n");$("#nextRound").disabled=false;$("#battleSkills").querySelectorAll("button").forEach(x=>x.disabled=true);renderBattle();}
+function renderBattle(){if(!battle)return;$("#roundNo").textContent=battle.round;$("#playerHp").textContent=battle.pHp;$("#botHp").textContent=battle.bHp;$("#playerEnergy").textContent=battle.pEnergy;$("#botEnergy").textContent=battle.bEnergy;$("#playerHpBar").style.width=Math.max(0,battle.pHp/stats().hp*100)+"%";$("#botHpBar").style.width=Math.max(0,battle.bHp/battle.bMax*100)+"%";$("#playerEnergyBar").style.width=battle.pEnergy+"%";$("#botEnergyBar").style.width=battle.bEnergy+"%";}
+$("#nextRound").onclick=()=>{if(!battle||battle.done)return;battle.waiting=true;battle.chosen=null;drawBattleSkills();renderBattle();startTimer()};
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function finishBattle(result){clearInterval(timerInterval);battle.done=true;$("#nextRound").disabled=true;$("#finishBattle").hidden=false;$("#battleSkills").querySelectorAll("button").forEach(x=>x.disabled=true);state.battles++;let msg;const before=state.power;const ratingDelta=before<500?15:before<1000?8:4;if(result==="win"){state.wins++;let gems=rand(200,999),xp=state.level>=100?0:rand(0,530);state.crystals+=gems;state.xp+=xp;state.power+=ratingDelta;msg=`ПОБЕДА! +${gems} 💎, +${xp} XP, +${ratingDelta} силы.`;if(Math.random()<0.10)msg+=" Выпал обычный сундук!"}else if(result==="loss"){let gems=rand(100,499),xp=state.level>=100?0:rand(0,300);state.crystals+=gems;state.xp+=xp;state.power=Math.max(0,state.power-ratingDelta);msg=`ПОРАЖЕНИЕ. +${gems} 💎, +${xp} XP, ${ratingDelta} силы.`}else{msg="НИЧЬЯ. Награды не начисляются."}
+while(state.level<100&&state.xp>=state.level*1000){state.xp-=state.level*1000;state.level++;msg+=" Новый уровень: "+state.level+"!"}
+update();$("#battleStatus").textContent=result==="win"?"ПОБЕДА!":result==="loss"?"ПОРАЖЕНИЕ":"НИЧЬЯ";$("#battleLog").textContent=battle.log.slice(0,5).join("\n")+"\n\n"+msg;toast(msg)}
+$("#finishBattle").onclick=()=>{battle=null;screen("home");update()};
+$("#leaveBattle").onclick=()=>{if(confirm("Покинуть тренировочный бой?")){clearInterval(timerInterval);battle=null;screen("home")}};
+$$("[data-chest]").forEach(b=>b.onclick=()=>{let kind=b.dataset.chest,cost={common:10,rare:30,epic:100}[kind];if(state.coins<cost)return toast("Недостаточно монет");state.coins-=cost;let reward=kind==="common"?"Обычный навык":kind==="rare"?"Редкий навык":"Эпический навык";toast("Тест: открыт сундук — "+reward);update()});
+load();update();drawSkills();drawEvolution();
